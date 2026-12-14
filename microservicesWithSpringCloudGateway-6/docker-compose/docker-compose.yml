@@ -1,7 +1,7 @@
 name: spring-boot_MS
 services:
   eurekaserver:
-    image: "saurabh0208/eurekaserver:${IMAGE_TAG:-v8}"
+    image: "saurabh0208/eurekaserver:${IMAGE_TAG:-v9}"
     container_name: "eurekaserver_ms"
     ports:
       - "8070:8070"
@@ -32,7 +32,7 @@ services:
       driver: "json-file"
 #================================================#
   configserver:
-    image: "saurabh0208/configserver:${IMAGE_TAG:-v8}"
+    image: "saurabh0208/configserver:${IMAGE_TAG:-v9}"
     container_name: "configserver_ms"
     ports:
       - "8071:8071"
@@ -60,10 +60,16 @@ services:
       driver: "json-file"
 
   accounts:
-    image: "saurabh0208/accounts:${IMAGE_TAG:-v8}"
+    image: "saurabh0208/accounts:${IMAGE_TAG:-v9}"
     container_name: "account_ms"
     ports:
       - "8080:8080"
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost:localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     depends_on:
       configserver:
         condition: service_healthy
@@ -76,10 +82,16 @@ services:
       driver: "json-file"
 
   loans:
-    image: "saurabh0208/loans:${IMAGE_TAG:-v8}"
+    image: "saurabh0208/loans:${IMAGE_TAG:-v9}"
     container_name: "loans_ms"
     ports:
       - "8090:8090"
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8090 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost:localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     depends_on:
       configserver:
         condition: service_healthy
@@ -92,10 +104,16 @@ services:
       driver: "json-file"
 
   cards:
-    image: "saurabh0208/cards:v8"
+    image: "saurabh0208/cards:v9"
     container_name: "cards_ms"
     ports:
       - "9000:9000"
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost:localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     depends_on:
       configserver:
         condition: service_healthy
@@ -106,6 +124,25 @@ services:
       service: microservice-eureka-config  
     logging:
       driver: "json-file"
+
+  gatewayserver:
+    image: "saurabh0208/gatewayserver:v9"
+    container_name: "gatewaysever_ms"
+    ports:
+      - "8072:8072"
+    depends_on:
+      accounts:
+        condition: service_healthy
+      loans:
+        condition: service_healthy
+      cards:
+        condition: service_healthy
+    extends:
+      file: common-config.yml
+      service: microservice-eureka-config
+    logging:
+      driver: "json-file"
+
 
 networks:
   saurabh_network:

@@ -15,7 +15,7 @@ spring:
           default-label: main
           clone-on-start: true
           force-pull: true
-          timeout: 5
+          timeout: 60
           #for public git repositories user name and password not required
           username: ${GITHUB_USERNAME}
           password: ${GITHUB_TOKEN}

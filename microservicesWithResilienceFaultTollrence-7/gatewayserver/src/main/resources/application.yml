@@ -11,6 +11,9 @@ spring:
             locator:
               enabled: true
               lowerCaseServiceId: true
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 10s
 management:
   endpoints:
     web:
@@ -53,4 +56,3 @@ resilience4j:
         permitted-number-of-calls-in-half-open-state: 2
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10000
-
